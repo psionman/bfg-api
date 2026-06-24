@@ -1,5 +1,15 @@
 # History
 
+## 1.3.3 - xx June 2026
+1. Remove _version.py and and fall back on package version (pyprojoect.tom)
+2. Ensure bfg.log is created when new version deployed
+3. Tidy up imports in tests
+
+
+## 1.3.2 - 22 June 2026
+1. Refactor logging to use structlog
+2. Refactor settings.py to use crf, cors, environs and definitions
+
 ## 1.3.1 - 3 March 2026
 1. Remove bfg subdomain
 
