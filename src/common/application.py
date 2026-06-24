@@ -25,7 +25,7 @@ from bfgdealer import DUO_SET_HANDS, SOLO_SET_HANDS, Board
 from bridgeobjects import CALLS
 from django.utils import timezone
 
-from _version import __version__ as api_version
+from common import __version__
 from common.archive import (
     get_board_file_from_room,
     get_history_boards_text,
@@ -222,7 +222,7 @@ def set_user_set_hands(req: GameRequest):
 
 def package_versions():
     versions = {
-        "api": api_version,
+        "api": __version__,
     }
     for package in PACKAGES:
         versions[package] = version(package)

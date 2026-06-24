@@ -1,38 +1,39 @@
-from pathlib import Path
 import json
+from pathlib import Path
+from urllib.parse import quote
+
 import requests
 from bridgeobjects import load_pbn
-from urllib.parse import quote
 
 from ..tests.utilities import get_board
 
-BOARD_PATH = Path('tests', 'test_data', 'board.pbn')
-APP_DOMAIN = 'http://192.168.4.28:8000/bfg'
+BOARD_PATH = Path("tests", "test_data", "board.pbn")
+APP_DOMAIN = "http://192.168.4.28:8000/bfg"
 
 req = {
-    'username': 'test',
-    'partner_username': None,
-    'board_id': None,
-    'seat': 'N',
-    'room_name': 'test',
-    'bid': None,
-    'generate_contract': False,
-    'set_hands': [],
-    'display_hand_type': False,
-    'use_set_hands': False,
-    'pbn_text': '',
-    'file_description': None,
-    'file_name': None,
-    'mode': 'solo',
-    'card_played': None,
-    'board_number': None,
-    'rotation_seat': None,
-    'dealer': None,
-    'claim_tricks': 0,
-    'ns_tricks': 0,
-    'ew_tricks': 0,
-    'tester': True,
-    'seat_index': 0,
+    "username": "test",
+    "partner_username": None,
+    "board_id": None,
+    "seat": "N",
+    "room_name": "test",
+    "bid": None,
+    "generate_contract": False,
+    "set_hands": [],
+    "display_hand_type": False,
+    "use_set_hands": False,
+    "pbn_text": "",
+    "file_description": None,
+    "file_name": None,
+    "mode": "solo",
+    "card_played": None,
+    "board_number": None,
+    "rotation_seat": None,
+    "dealer": None,
+    "claim_tricks": 0,
+    "ns_tricks": 0,
+    "ew_tricks": 0,
+    "tester": True,
+    "seat_index": 0,
 }
 
 
@@ -41,10 +42,10 @@ boards = load_pbn(BOARD_PATH)[0].boards
 
 def get_board_context(board_index):
     board = get_board(boards, board_index)
-    pbn_str = '\n'.join(board.board_to_pbn())
+    pbn_str = "\n".join(board.board_to_pbn())
 
-    req['pbn_text'] = pbn_str
-    uri = 'pbn-board'
+    req["pbn_text"] = pbn_str
+    uri = "pbn-board"
 
     json_params = json.dumps(req)
     payload = quote(json_params)
@@ -53,13 +54,13 @@ def get_board_context(board_index):
 
 
 def test_versions():
-    uri = 'versions/'
+    uri = "versions/"
     response = requests.get(f"{APP_DOMAIN}/{uri}")
     context = response.json()
-    assert 'bfgbidding' in context
-    assert 'bfgcardplay' in context
-    assert 'bfgdealer' in context
-    assert 'bridgeobjects' in context
+    assert "bfgbidding" in context
+    assert "bfgcardplay" in context
+    assert "bfgdealer" in context
+    assert "bridgeobjects" in context
 
 
 # def test_board_from_pbn():
@@ -76,4 +77,4 @@ def test_versions():
 
 def test_board_from_pbn_current_player():
     context = get_board_context(1)
-    assert context['current_player'] == 'W'
+    assert context["current_player"] == "W"

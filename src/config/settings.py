@@ -42,13 +42,22 @@ load_dotenv()
 set_thread_env_vars()
 SECRET_KEY = set_secret_key()
 DEBUG = get_debug_state()
+if DEBUG:
+    from common import __version__
 
-# Setup logging
-LOGGING = setup_logging(active_log_modules(), app_log_to_console(DEBUG))
+    print("bfg-api version:", __version__)
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Setup logging
+log_file_path = Path(BASE_DIR, "logs", "bfg.log")
+if not log_file_path.parent.exists():
+    log_file_path.parent.mkdir(parents=True, exist_ok=True)
+LOGGING = setup_logging(
+    active_log_modules(), app_log_to_console(DEBUG), log_file_path
+)
 
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

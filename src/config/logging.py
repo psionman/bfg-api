@@ -1,12 +1,15 @@
 # config/logging.py
 
+
+from pathlib import Path
+
 import structlog
 
 
-def setup_logging(active_modules: list[str], app_log_to_console: bool) -> dict:
+def setup_logging(
+    active_modules: list[str], app_log_to_console: bool, log_file_path: Path
+) -> dict:
     all_modules = ["views", "bidding", "application"]
-    print("active_modules:", active_modules)
-    print("app_log_to_console:", app_log_to_console)
 
     bfg_loggers = {
         f"bfg.{mod}": {
@@ -47,7 +50,7 @@ def setup_logging(active_modules: list[str], app_log_to_console: bool) -> dict:
         "handlers": {
             "file_json": {
                 "class": "logging.handlers.RotatingFileHandler",
-                "filename": "logs/bfg.log",
+                "filename": str(log_file_path),
                 "maxBytes": 5_000_000,
                 "backupCount": 10,
                 "formatter": "structlog_json",
@@ -63,6 +66,11 @@ def setup_logging(active_modules: list[str], app_log_to_console: bool) -> dict:
             "": {
                 "handlers": ["file_json"],
                 "level": "WARNING",
+                "propagate": False,
+            },
+            "django.request": {
+                "handlers": ["file_json"],
+                "level": "ERROR",
                 "propagate": False,
             },
             "django": {
