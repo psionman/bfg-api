@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from bfgdealer import Board
@@ -59,7 +59,7 @@ class GameRequest:
 
     def _update_user_activity(self) -> None:
         user = get_user_from_username(self.username)
-        user.last_activity = datetime.now().replace(tzinfo=timezone.utc)
+        user.last_activity = datetime.now().replace(tzinfo=UTC)
         user.save()
 
 

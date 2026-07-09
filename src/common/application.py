@@ -25,7 +25,7 @@ from bfgdealer import DUO_SET_HANDS, SOLO_SET_HANDS, Board
 from bridgeobjects import CALLS
 from django.utils import timezone
 
-from common import __version__
+from bfg_api import __version__
 from common.archive import (
     get_board_file_from_room,
     get_history_boards_text,

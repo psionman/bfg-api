@@ -43,7 +43,7 @@ set_thread_env_vars()
 SECRET_KEY = set_secret_key()
 DEBUG = get_debug_state()
 if DEBUG:
-    from common import __version__
+    from bfg_api import __version__
 
     print("bfg-api version:", __version__)
 
