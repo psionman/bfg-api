@@ -1,7 +1,10 @@
 # History
 
+## Version 1.3.5 - 13 July 2026
+1. Fix appplication room.board to room.board_mumner
+
 ## Version 1.3.4 - 13 July 2026
-1. Fix bug in toom board
+1. Fix bug in room board
 
 ## Version 1.3.3 - 9 July 2026
 1. Remove _version.py and and fall back on package version (pyproject.toml)

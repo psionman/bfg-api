@@ -125,13 +125,13 @@ def room_board(req: GameRequest) -> dict[str, object]:
 
 def restart_board(req: GameRequest) -> dict[str, object]:
     """Return the context for restart board."""
-    logger.info("restart-board", board=req.board)
+    logger.info("restart-board", board=req.board_number)
     return restart_board_context(req)
 
 
 def replay_board(req: GameRequest) -> dict[str, object]:
     """Return the context for replay board."""
-    logger.info("replay-board", board=req.board)
+    logger.info("replay-board", board=req.board_number)
     return replay_board_context(req)
 
 
