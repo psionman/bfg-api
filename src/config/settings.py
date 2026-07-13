@@ -7,6 +7,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from bfg_api import __version__
+
 from .cors import (
     bfg_cors_allowed_origins,
     cors_allow_headers,
@@ -42,10 +44,8 @@ load_dotenv()
 set_thread_env_vars()
 SECRET_KEY = set_secret_key()
 DEBUG = get_debug_state()
-if DEBUG:
-    from bfg_api import __version__
-
-    print("bfg-api version:", __version__)
+# if DEBUG:
+print("Now running bfg-api version:", __version__)
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
