@@ -187,7 +187,6 @@ def get_room_board(req: GameRequest) -> dict[str, object]:
     """
     room = req.room
     board = Board().from_json(room.board)
-
     return _room_board_context(req, board)
 
 

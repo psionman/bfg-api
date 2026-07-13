@@ -1,5 +1,8 @@
 # History
 
+## Version 1.3.4 - 13 July 2026
+1. Fix bug in toom board
+
 ## Version 1.3.3 - 9 July 2026
 1. Remove _version.py and and fall back on package version (pyproject.toml)
 2. Ensure bfg.log is created when new version deployed

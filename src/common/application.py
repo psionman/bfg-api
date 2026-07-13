@@ -117,7 +117,9 @@ def new_board(req: GameRequest) -> dict[str, object]:
 
 
 def room_board(req: GameRequest) -> dict[str, object]:
-    logger.info("room-board", board=req.board)
+    logger.info(
+        "room-board", board_id=req.board_id, board_number=req.board_number
+    )
     return get_room_board(req)
 
 
