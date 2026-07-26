@@ -11,7 +11,8 @@ dependencies = [
     "django>=5.2.15",
     "django-cors-headers>=4.9.0",
     "djangorestframework>=3.17.1",
-    "dotenv>=0.9.9",
+    "python-dotenv>=1.2.2",
+    "psycopg[binary]>=3.3.4",
     "requests>=2.34.2",
     "structlog>=26.1.0",
 ]

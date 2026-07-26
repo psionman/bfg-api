@@ -1,5 +1,8 @@
 # History
 
+## Version 1.5.0 - 26 July 2026
+1. Move from sqlite to postgres
+
 ## Version 1.4.0 - 26 July 2026
 1. Add database locking on Room
 

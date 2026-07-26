@@ -1,4 +1,5 @@
 # config/definitions.py
+import os
 from pathlib import Path
 
 
@@ -66,8 +67,14 @@ def get_templates(base_dir: str):
 def get_databases(base_dir: str):
     return {
         "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": Path(base_dir) / "db.sqlite3",
+            # "ENGINE": "django.db.backends.sqlite3",
+            # "NAME": Path(base_dir) / "db.sqlite3",
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "bfg_api"),
+            "USER": os.getenv("DB_USER", "bfg_user"),
+            "PASSWORD": os.getenv("DB_PASSWORD"),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
         }
     }
 
