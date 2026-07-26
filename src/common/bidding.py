@@ -10,6 +10,7 @@ It interacts with Room and Board models, BiddingBox utilities, and logging.
 from bfgbidding import comment_xrefs
 from bfgdealer import Board
 from bridgeobjects import SEATS, Auction, Call, Contract
+from django.db import transaction
 
 from common.archive import get_pbn_string
 from common.bidding_box import BiddingBox
@@ -45,6 +46,7 @@ def get_bid_made(req: GameRequest) -> dict[str, object]:
     return bid_made_solo(req)
 
 
+@transaction.atomic
 def bid_made_duo(req: GameRequest) -> dict[str, object]:
     """
     Handle a bid made in duo mode and return board and bid context.
@@ -52,6 +54,7 @@ def bid_made_duo(req: GameRequest) -> dict[str, object]:
     Updates bid history, determines declarer and contract, and updates the
     BiddingBox and board context.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = Board().from_json(req.room.board)
 
     _handle_player_bid(req, board)
@@ -86,6 +89,7 @@ def bid_made_duo(req: GameRequest) -> dict[str, object]:
     return merge_context(specific_context, **state_context)
 
 
+@transaction.atomic
 def bid_made_solo(req: GameRequest) -> dict[str, object]:
     """
     Handle a bid made in solo mode and return board and bid context.
@@ -93,6 +97,7 @@ def bid_made_solo(req: GameRequest) -> dict[str, object]:
     Validates the bid, compares with suggested bid, and returns comments
     and strategy text.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     room = req.room
     board = Board().from_json(room.board)
 
@@ -231,6 +236,7 @@ def _get_initial_bid_parameters(
     return (seat_diff, mod_value, initial_count)
 
 
+@transaction.atomic
 def get_bid_context(
     req: GameRequest, use_suggested_bid=True
 ) -> dict[str, object]:
@@ -239,6 +245,7 @@ def get_bid_context(
 
     Updates bid history, board state, BiddingBox, and returns combined context.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     room = req.room
     board = Board().from_json(room.board)
     bid = _update_bid_history(room, board, use_suggested_bid)

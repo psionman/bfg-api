@@ -1,3 +1,4 @@
+# common/board.py
 """
 Application logic for managing bridge boards, auctions, and game state.
 
@@ -25,11 +26,13 @@ import structlog
 from bfgcardplay import next_card
 from bfgdealer import Board, DealerDuo, DealerSolo, Trick
 from bridgeobjects import SEATS, VULNERABILITY, Auction, parse_pbn
+from django.db import transaction
 
 from common.archive import get_board_from_archive, save_board_to_archive
 from common.bidding import get_initial_auction
 from common.constants import CONTRACT_BASE, SOURCES, Mode
 from common.contexts import get_board_context
+from common.models import Room
 from common.undo_cardplay import undo_cardplay
 from common.utilities import (
     GameRequest,
@@ -43,6 +46,7 @@ USE_LOGGER = True
 logger = structlog.get_logger("bfg.bidding") if USE_LOGGER else None
 
 
+@transaction.atomic
 def get_new_board(req: GameRequest) -> dict[str, object]:
     """
     Generate a new board and return the full board context.
@@ -51,6 +55,7 @@ def get_new_board(req: GameRequest) -> dict[str, object]:
     initialises auction, updates user activity, saves the board to archive, and
     returns a dictionary containing the board state and context.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     room = req.room
     room.board_number += 1
 
@@ -82,6 +87,7 @@ def _log_initial_bids(board: Board) -> None:
         seat_index %= 4
 
 
+@transaction.atomic
 def restart_board_context(req: GameRequest) -> dict:
     """
     Reset an existing board for a room and return the updated board context.
@@ -90,6 +96,7 @@ def restart_board_context(req: GameRequest) -> dict:
     unplayed cards for all hands. Returns a dictionary representing the current
     board context.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = Board().from_json(req.room.board)
     board.tricks = [Trick()]
     board.auction = Auction()
@@ -192,7 +199,7 @@ def get_room_board(req: GameRequest) -> dict[str, object]:
 
 def _room_board_context(req: GameRequest, board: Board) -> dict[str, object]:
 
-    state_context = get_board_context(req, board)
+    state_context = get_board_context(req, board, readonly=True)
     (trick_cards, trick_leader, trick_suit) = _mutate_trick_state(board)
 
     specific_context = {
@@ -354,6 +361,7 @@ def _get_board_from_pbn_string(req: GameRequest) -> Board | None:
     cards.
     """
     board = _parse_pbn_text(req)
+    board.contract = board.get_contract()
     if not board:
         return None
     _mutate_board_auction(req, board)
@@ -423,12 +431,14 @@ def update_trick_scores(board: Board, trick: Trick):
         board.EW_tricks += 1
 
 
+@transaction.atomic
 def undo_context(req: GameRequest) -> dict[str, object]:
     """
     Undo the last card play or bid and return the updated board context.
 
     Updates the auction, bid history, current player, and user activity.
     """
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = Board().from_json(req.room.board)
 
     if board.contract.name:

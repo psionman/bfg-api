@@ -1,4 +1,6 @@
-"""
+# common/cardplay.py
+"""Cardplay context module for bridge game backend.
+
 Cardplay context module for bridge game backend.
 
 Provides functions to:
@@ -13,15 +15,21 @@ Dependencies:
 """
 
 import structlog
-
-from bridgeobjects import SEATS, Card
-from bfgdealer import Board, Trick
 from bfgcardplay import next_card
+from bfgdealer import Board, Trick
+from bridgeobjects import SEATS, Card
+from django.db import transaction
 
-from common.utilities import (
-    passed_out, save_board, get_current_player, GameRequest, merge_context)
-from common.contexts import get_board_context
 from common.board import update_trick_scores
+from common.contexts import get_board_context
+from common.models import Room
+from common.utilities import (
+    GameRequest,
+    get_current_player,
+    merge_context,
+    passed_out,
+    save_board,
+)
 
 logger = structlog.get_logger()
 
@@ -34,8 +42,10 @@ def _clone_board(board: Board) -> Board:
     return Board().from_json(board.to_json())
 
 
+@transaction.atomic
 def get_cardplay_context(req: GameRequest) -> dict[str, object]:
-    """ Return the static context for cardplay."""
+    """Return the static context for cardplay."""
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = _load_board(req)
 
     _setup_first_trick(board)
@@ -47,12 +57,12 @@ def get_cardplay_context(req: GameRequest) -> dict[str, object]:
     trick = board.tricks[-1]
 
     play_context = {
-        'suggested_card': suggested_card,
-        'current_player': board.current_player,
-        'declarer': board.contract.declarer,
-        'trick_cards': [card.name for card in trick.cards],
-        'trick_leader': trick.leader,
-        'trick_count': len(board.tricks),
+        "suggested_card": suggested_card,
+        "current_player": board.current_player,
+        "declarer": board.contract.declarer,
+        "trick_cards": [card.name for card in trick.cards],
+        "trick_leader": trick.leader,
+        "trick_count": len(board.tricks),
     }
     # state_context = get_board_context(req, board)
     # return merge_context(play_context, **state_context)
@@ -68,24 +78,24 @@ def _setup_first_trick(board: Board) -> None:
 
 def _get_suggested_card_name(board: Board, req: GameRequest) -> str:
     if not board.contract.name:
-        return ''
+        return ""
 
     if not board.tricks[0].cards:
         card = next_card(board, req.use_double_dummy)
-        return card.name if card else ''
+        return card.name if card else ""
 
     return board.tricks[0].cards[0].name
 
 
 def card_played_context(req: GameRequest) -> dict[str, object]:
     """
-        Add a card to the current trick and increment current player.
-        if necessary, complete the trick.
+    Add a card to the current trick and increment current player.
+    if necessary, complete the trick.
     """
     board = _load_board(req)
 
     logger.info(
-        'card-played',
+        "card-played",
         card=req.card_played,
         username=req.card_player,
         seat=board.current_player,
@@ -101,27 +111,25 @@ def card_played_context(req: GameRequest) -> dict[str, object]:
     if _is_trick_complete(board.get_current_trick()):
         winner = _finalize_trick(board, update_score=True)
 
-    save_board(req.room, board)
-
     trick = board.tricks[-2] if winner else board.get_current_trick()
 
     trick_state = _build_trick_context(req, board, trick, winner)
+
+    save_board(req.room, board)
     return _with_state_context(req, board, trick_state)
 
 
 def _build_trick_context(
-        req: GameRequest,
-        board: Board,
-        trick: Trick,
-        winner: str | None) -> dict[str, object]:
+    req: GameRequest, board: Board, trick: Trick, winner: str | None
+) -> dict[str, object]:
     return {
-        'suggested_card': get_next_card(board, req),
-        'trick_leader': trick.leader,
-        'trick_suit': _get_trick_suit(board),
-        'trick_cards': [card.name for card in trick.cards],
-        'trick_count': len(board.tricks),
-        'declarer': board.contract.declarer,
-        'winner': winner,
+        "suggested_card": get_next_card(board, req),
+        "trick_leader": trick.leader,
+        "trick_suit": _get_trick_suit(board),
+        "trick_cards": [card.name for card in trick.cards],
+        "trick_count": len(board.tricks),
+        "declarer": board.contract.declarer,
+        "winner": winner,
     }
 
 
@@ -131,11 +139,11 @@ def _is_trick_complete(trick: Trick) -> bool:
 
 def _finalize_trick(board: Board, update_score: bool) -> str | None:
     """
-        - completes the trick
-        - updates score (optional)
-        - advances current_player
-        - starts next trick
-        Returns the winner seat or None.
+    - completes the trick
+    - updates score (optional)
+    - advances current_player
+    - starts next trick
+    Returns the winner seat or None.
     """
     trick = board.get_current_trick()
 
@@ -191,26 +199,31 @@ def get_next_card(board: Board, req: GameRequest) -> str:
     """Return the selected card for the current_player."""
 
     if board.current_player not in board.hands:
-        return ''
+        return ""
 
     if not board.hands[board.current_player].unplayed_cards:
-        logger.error('no-unplayed-cards', player=board.current_player,)
-        return ''
+        logger.error(
+            "no-unplayed-cards",
+            player=board.current_player,
+        )
+        return ""
 
     card_to_play = next_card(board, req.use_double_dummy)
     if not card_to_play:
-        return 'blank'
+        return "blank"
     return card_to_play.name
 
 
+@transaction.atomic
 def replay_board_context(req: GameRequest) -> dict[str, object]:
     """Return the context for replay board."""
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = _load_board(req)
     _initialise_board(board)
     suggested_card = _get_suggested_card_name(board, req)
     # board_context = get_board_context(req, board)
     # return merge_context(board_context, **{'suggested_card': suggested_card})
-    return _with_state_context(req, board, {'suggested_card': suggested_card})
+    return _with_state_context(req, board, {"suggested_card": suggested_card})
 
 
 def _initialise_board(board: Board) -> None:
@@ -223,14 +236,17 @@ def _initialise_board(board: Board) -> None:
     _setup_first_trick(board)
 
 
+@transaction.atomic
 def claim_context(req: GameRequest) -> dict[str, object]:
+    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
     board = _load_board(req)
     snapshot = _clone_board(board)
 
     ns_target = _get_ns_target_tricks(board, req)
 
     (ns_tricks, ew_tricks) = _auto_play_remaining_tricks(
-        board, req.use_double_dummy)
+        board, req.use_double_dummy
+    )
     (board.NS_tricks, board.EW_tricks) = (ns_tricks, ew_tricks)
 
     accepted = ns_tricks == ns_target
@@ -242,12 +258,13 @@ def claim_context(req: GameRequest) -> dict[str, object]:
         board = snapshot
 
     logger.info(
-        'claim',
+        "claim",
         username=req.username,
         claimed=req.claim_tricks,
         estimated=ns_tricks,
-        accepted=accepted)
-    return _with_state_context(req, board, {'accept_claim': accepted})
+        accepted=accepted,
+    )
+    return _with_state_context(req, board, {"accept_claim": accepted})
 
 
 def _get_ns_target_tricks(board, req) -> int:
@@ -258,12 +275,13 @@ def _get_ns_target_tricks(board, req) -> int:
 
 
 def _auto_play_remaining_tricks(
-        board: Board, use_double_dummy: bool = False) -> tuple[int, int]:
+    board: Board, use_double_dummy: bool = False
+) -> tuple[int, int]:
     while board.NS_tricks + board.EW_tricks < 13:
         card = next_card(board, use_double_dummy)
         if not card:
             break
-        _play_card_if_valid(board, card.name if card else '')
+        _play_card_if_valid(board, card.name if card else "")
         if _is_trick_complete(board.get_current_trick()):
             _finalize_trick(board, update_score=True)
     return (board.NS_tricks, board.EW_tricks)
@@ -276,14 +294,15 @@ def compare_scores_context(req) -> dict[str, object]:
     _initialise_board(board)
     # get_board_context(req, board)  # Save the board
     (ns_tricks, ew_tricks) = _auto_play_remaining_tricks(
-        board, req.use_double_dummy)
+        board, req.use_double_dummy
+    )
 
     board = snapshot
     # state_context = get_board_context(req, board)
 
     claim_result = {
-        'ns_tricks_target': ns_tricks,
-        'ew_tricks_target': ew_tricks,
+        "ns_tricks_target": ns_tricks,
+        "ew_tricks_target": ew_tricks,
     }
 
     # return merge_context(state_context, **claim_result)
@@ -291,5 +310,6 @@ def compare_scores_context(req) -> dict[str, object]:
 
 
 def _with_state_context(
-        req: GameRequest, board: Board, extra) -> dict[str, object]:
+    req: GameRequest, board: Board, extra
+) -> dict[str, object]:
     return merge_context(get_board_context(req, board), **extra)

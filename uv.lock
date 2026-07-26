@@ -87,11 +87,15 @@ wheels = [
 
 [[package]]
 name = "bfgcardplay"
-version = "1.2.8"
+version = "1.2.9"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/d8/e93ac8e30763084b2116901e1f1aa4ef9c74a564c72661cb3a0bf5eaf2e0/bfgcardplay-1.2.8.tar.gz", hash = "sha256:b33b90aae424079a89aa4718a28813f5d9b7fcd9bddbc63b584ba158beeac8e5", size = 48423, upload-time = "2025-11-03T12:54:53.106Z" }
+dependencies = [
+    { name = "bfgdealer" },
+    { name = "bridgeobjects" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/da/ad/5a7c707ff69f28264719a3e3f7673adbeab0d002abf70ab3a0f34dd6fb20/bfgcardplay-1.2.9.tar.gz", hash = "sha256:f05562d9342389535cc9601783c6f7e30048c0483b37357cbb47ce262b753d1f", size = 48844, upload-time = "2026-07-14T06:43:57.966Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/cd/7babb964272cd3be5201398713d3a1d1e390ff266455f3cdf4f54ab55063/bfgcardplay-1.2.8-py3-none-any.whl", hash = "sha256:945a730ab5487e8e91f1ef41ab0cb4b9681c644a36145019b68d4e8d52b6bbda", size = 66967, upload-time = "2025-11-03T12:54:51.984Z" },
+    { url = "https://files.pythonhosted.org/packages/97/f1/6e145589448a033af60969c86f9bd53c105099c12023216643b318bb512d/bfgcardplay-1.2.9-py3-none-any.whl", hash = "sha256:45ded9d63b3a97db6ee073dbdd3ed343d61b4b429ad491c75ac4d9261f640c5f", size = 67226, upload-time = "2026-07-14T06:43:59.123Z" },
 ]
 
 [[package]]

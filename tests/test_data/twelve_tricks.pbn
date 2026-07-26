@@ -1,0 +1,25 @@
+[Board "0"]
+[Description "02 Feb 2026 21:45:28"]
+[Dealer "N"]
+[Vulnerable "All"]
+[Deal "N:Q962.QJ.QJ84.864 T84.K975.AT63.JT K753.8642.972.K3 AJ.AT3.K5.AQ9752"]
+[Declarer E]
+[Contract 4H]
+[Auction "N"]
+3NT Pass Pass X
+Pass 4H Pass Pass
+Pass
+[Play "S"]
+H6 HA HJ H5
+SA S2 S4 S3
+SJ SQ S8 S5
+HQ H9 H2 H3
+D8 D3 D7 DK
+CA C4 CT C3
+C2 C6 CJ CK
+H8 HT C8 H7
+C5 D4 D6 H4
+D9 D5 DJ DA
+DT D2 C7 DQ
+S6 ST SK C9
+S7 CQ

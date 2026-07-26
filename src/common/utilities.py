@@ -1,3 +1,4 @@
+# common/utilities.py
 """Helper classes for BfG."""
 
 import json
@@ -9,6 +10,9 @@ from bfgdealer import Board
 from bridgeobjects import SEATS, Call, Denomination, Trick
 
 from common.models import Room, User
+from config.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 @dataclass(slots=True)
@@ -149,13 +153,31 @@ def passed_out(bid_history: list[str]) -> bool:  # X
 
 def save_board(room: Room, board: Board) -> None:
     get_unplayed_cards_for_board_hands(board)
+
+    # Sanity check: card count should only grow or stay the same across a save,
+    # never shrink unexpectedly within the same trick
+    if room.board:
+        old_board = Board().from_json(room.board)
+        if len(old_board.tricks) == len(board.tricks):
+            old_cards = (
+                len(old_board.tricks[-1].cards) if old_board.tricks else 0
+            )
+            new_cards = len(board.tricks[-1].cards) if board.tricks else 0
+            if new_cards < old_cards:
+                logger.warning(
+                    "save_board possible regression",
+                    old_cards=old_cards,
+                    new_cards=new_cards,
+                    room_id=room.id,
+                )
+
     room.board = board.to_json()
     room.save()
 
 
 def get_unplayed_cards_for_board_hands(board: Board) -> None:
     if _unplayed_cards_have_not_been_generated(board):
-        for key, hand in board.hands.items():
+        for hand in board.hands.values():
             if not hand.unplayed_cards:
                 hand.unplayed_cards = list(hand.cards)
 

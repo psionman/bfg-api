@@ -1,5 +1,8 @@
 # History
 
+## Version 1.4.0 - 26 July 2026
+1. Add database locking on Room
+
 ## Version 1.3.5 - 13 July 2026
 1. Fix appplication room.board to room.board_mumner
 

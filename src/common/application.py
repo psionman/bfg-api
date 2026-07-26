@@ -1,3 +1,4 @@
+# common/application.py
 """
 BfG API application layer.
 
@@ -23,6 +24,7 @@ from importlib.metadata import version
 
 from bfgdealer import DUO_SET_HANDS, SOLO_SET_HANDS, Board
 from bridgeobjects import CALLS
+from django.db import transaction
 from django.utils import timezone
 
 from bfg_api import __version__
@@ -51,6 +53,7 @@ from common.cardplay import (
 )
 from common.constants import PACKAGES, SOURCES
 from common.images import CARD_IMAGES, CURSOR
+from common.models import Room
 from common.utilities import GameRequest, get_user_from_username
 from config.logging import get_logger
 
@@ -211,8 +214,9 @@ def get_user_set_hands(req: GameRequest):
     }
 
 
+@transaction.atomic
 def set_user_set_hands(req: GameRequest):
-    room = req.room
+    room = Room.objects.select_for_update().get(pk=req.room.pk)
     room.set_hands = json.dumps(req.set_hands)
     room.use_set_hands = req.use_set_hands
     room.display_hand_type = req.display_hand_type
