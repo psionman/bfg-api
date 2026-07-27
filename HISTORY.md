@@ -1,5 +1,8 @@
 # History
 
+## Version 1.5.1 - 27 July 2026
+1. Fix unplayed cards not being generated for dislay score
+
 ## Version 1.5.0 - 26 July 2026
 1. Move from sqlite to postgres
 
