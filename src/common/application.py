@@ -78,6 +78,10 @@ def static_data(ip_address: str) -> dict[str, object]:
     return context
 
 
+def get_version() -> str:
+    return __version__
+
+
 # ─────────────────────────────
 # User session
 # ─────────────────────────────

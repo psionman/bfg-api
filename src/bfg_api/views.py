@@ -64,6 +64,12 @@ class StaticData(View):
 
 
 @method_decorator(csrf_exempt, name="dispatch")
+class Version(View):
+    def get(self, request):
+        return JsonResponse({"version": app.get_version()}, safe=False)
+
+
+@method_decorator(csrf_exempt, name="dispatch")
 class UserLogin(View):
     def post(self, request):
         print("UserLogin.post", request.META.get("REMOTE_ADDR"))

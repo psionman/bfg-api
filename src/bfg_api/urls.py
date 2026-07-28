@@ -19,6 +19,7 @@ urlpatterns = [
     # Bootstrap / Static
     path("ensure-csrf/", views.ensure_csrf),
     path("static-data/", views.StaticData.as_view()),
+    path("version/", views.Version.as_view()),
     path("amsterdam/", views.DebugView.as_view()),
     # User session
     path("user-login/", views.UserLogin.as_view()),

@@ -1,5 +1,8 @@
 # History
 
+## Version 1.5.4 - 28 July 2026
+1. Add version endpoint
+
 ## Version 1.5.3 - 28 July 2026
 1. Add gunicorn to dependencies
 2. Get version from pyproject.toml

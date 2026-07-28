@@ -1,6 +1,6 @@
 [project]
 name = "bfg-api"
-version = "1.5.3"
+version = "1.5.4"
 description = "API access to Bid for Game"
 readme = "README.md"
 requires-python = ">=3.11"
