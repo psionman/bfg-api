@@ -1,5 +1,9 @@
 # History
 
+## Version 1.5.2 - 27 July 2026
+1. Fix card play when completinmg hand if trick was complete
+2. Add claim_accepted parameter to get_unplayed_cards_for_board_hands
+
 ## Version 1.5.1 - 27 July 2026
 1. Fix unplayed cards not being generated for dislay score
 

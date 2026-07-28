@@ -26,6 +26,7 @@ from common.models import Room
 from common.utilities import (
     GameRequest,
     get_current_player,
+    get_unplayed_cards_for_board_hands,
     merge_context,
     passed_out,
     save_board,
@@ -176,6 +177,9 @@ def _can_play_card(board: Board, card: Card) -> bool:
 
 def _play_card(board: Board, card: Card) -> None:
     trick = board.get_current_trick()
+    if _is_trick_complete(board.get_current_trick()):
+        _finalize_trick(board, update_score=True)
+        trick = board.tricks[-1]
     trick.cards.append(card)
     board.hands[board.current_player].unplayed_cards.remove(card)
     board.current_player = get_current_player(trick)
@@ -254,6 +258,7 @@ def claim_context(req: GameRequest) -> dict[str, object]:
     if accepted:
         board.NS_tricks = ns_target
         board.EW_tricks = 13 - ns_target
+        get_unplayed_cards_for_board_hands(board, claim_accepted=True)
     else:
         board = snapshot
 

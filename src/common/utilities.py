@@ -175,19 +175,21 @@ def save_board(room: Room, board: Board) -> None:
     room.save()
 
 
-def get_unplayed_cards_for_board_hands(board: Board) -> None:
+def get_unplayed_cards_for_board_hands(
+    board: Board, claim_accepted: bool = False
+) -> None:
     if (
         _unplayed_cards_have_not_been_generated(board)
         and len(board.tricks) < 13
     ):
         _fill_unplayed_card(board)
-    if len(board.tricks) > 13:
-        _fill_unplayed_card(board)
+    if claim_accepted or len(board.tricks) > 13:
+        _fill_unplayed_card(board, claim_accepted=True)
 
 
-def _fill_unplayed_card(board: Board) -> None:
+def _fill_unplayed_card(board: Board, claim_accepted: bool = False) -> None:
     for hand in board.hands.values():
-        if not hand.unplayed_cards:
+        if claim_accepted or not hand.unplayed_cards:
             hand.unplayed_cards = list(hand.cards)
 
 
