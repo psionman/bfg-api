@@ -1,6 +1,6 @@
 [project]
 name = "bfg-api"
-version = "1.5.2"
+version = "1.5.3"
 description = "API access to Bid for Game"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.3.4",
     "requests>=2.34.2",
     "structlog>=26.1.0",
+    "gunicorn>=26.0.0",
 ]
 
 [tool.ruff]

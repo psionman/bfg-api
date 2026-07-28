@@ -1,5 +1,10 @@
 # History
 
+## Version 1.5.3 - 28 July 2026
+1. Add gunicorn to dependencies
+2. Get version from pyproject.toml
+3. Add deploy command to justfile
+
 ## Version 1.5.2 - 27 July 2026
 1. Fix card play when completinmg hand if trick was complete
 2. Add claim_accepted parameter to get_unplayed_cards_for_board_hands
