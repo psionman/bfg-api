@@ -16,6 +16,7 @@ dependencies = [
     "requests>=2.34.2",
     "structlog>=26.1.0",
     "gunicorn>=26.0.0",
+    "bridgeobjects>=0.1.30",
 ]
 
 [tool.ruff]
