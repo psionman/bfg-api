@@ -6,6 +6,7 @@ Django settings for bfg-api project.
 from pathlib import Path
 
 from dotenv import load_dotenv
+from platformdirs import user_data_dir
 
 from bfg_api import __version__
 
@@ -31,8 +32,8 @@ from .definitions import (
     get_templates,
 )
 from .environ import (
-    active_log_modules,
-    app_log_to_console,
+    ACTIVE_LOG_MODULES,
+    APP_LOG_TO_CONSOLE,
     get_debug_state,
     set_secret_key,
     set_thread_env_vars,
@@ -50,14 +51,15 @@ print("Now running bfg-api version:", __version__)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+if DEBUG:
+    BASE_DIR = Path(user_data_dir("bfg"))
+    BASE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Setup logging
-log_file_path = Path(BASE_DIR, "logs", "bfg.log")
+log_file_path = Path(BASE_DIR, "app.log")
 if not log_file_path.parent.exists():
     log_file_path.parent.mkdir(parents=True, exist_ok=True)
-LOGGING = setup_logging(
-    active_log_modules(), app_log_to_console(DEBUG), log_file_path
-)
+LOGGING = setup_logging(ACTIVE_LOG_MODULES, APP_LOG_TO_CONSOLE, log_file_path)
 
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

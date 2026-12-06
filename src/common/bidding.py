@@ -7,6 +7,8 @@ updating board state, generating initial auctions, and retrieving bid context.
 It interacts with Room and Board models, BiddingBox utilities, and logging.
 """
 
+from dataclasses import dataclass
+
 from bfgbidding import comment_xrefs
 from bfgdealer import Board
 from bridgeobjects import SEATS, Auction, Call, Contract
@@ -35,84 +37,67 @@ from config.logging import get_logger
 logger = get_logger(__name__)
 
 
-def get_bid_made(req: GameRequest) -> dict[str, object]:
-    """
-    Process a bid made by a player and return the updated context.
+@dataclass(frozen=True)
+class BiddingConfig:
+    system_generated_bids: int
+    rewind_bids: int
 
-    Routes to duo or solo bid handling depending on the game mode.
-    """
-    if req.mode == Mode.DUO:
-        return bid_made_duo(req)
-    return bid_made_solo(req)
+
+BIDDING_CONFIG = {
+    Mode.SOLO: BiddingConfig(
+        system_generated_bids=3,
+        rewind_bids=0,
+    ),
+    Mode.DUO: BiddingConfig(
+        system_generated_bids=1,
+        rewind_bids=2,
+    ),
+}
 
 
 @transaction.atomic
-def bid_made_duo(req: GameRequest) -> dict[str, object]:
-    """
-    Handle a bid made in duo mode and return board and bid context.
-
-    Updates bid history, determines declarer and contract, and updates the
-    BiddingBox and board context.
-    """
+def get_bid_made(req: GameRequest) -> dict[str, object]:
+    """Process a player's bid selection."""
     req.room = Room.objects.select_for_update().get(pk=req.room.pk)
+
     board = Board().from_json(req.room.board)
 
-    _handle_player_bid(req, board)
+    suggested_bid = board.players[req.seat].make_bid(False)
 
-    three_passes_ = three_passes(board.bid_history)
-    passed_out_ = passed_out(board.bid_history)
-    if three_passes_ and not passed_out_:
-        (board.declarer, board.contract) = _get_declarer_contract(board)
+    right_wrong = "right" if suggested_bid.name == req.bid else "wrong"
+    bid_comment, strategy_text = _get_comment_and_strategy(suggested_bid)
 
-    board.warning = req.bid if req.bid in WARNINGS else None
+    req.room.own_bid = req.bid
+    req.room.suggested_bid = suggested_bid.name
+
+    if req.mode == Mode.DUO:
+        _handle_player_bid(req, board)
+
     req.room.board = board.to_json()
     req.room.save()
+    _finish_auction_if_complete(board)
 
-    (bb_names, bb_extra_names) = BiddingBox().refresh(
-        board.bid_history, add_warnings=True
+    return _build_bid_context(
+        req,
+        board,
+        suggested_bid,
+        right_wrong,
+        bid_comment,
+        strategy_text,
     )
-    bidding_params = get_bidding_data(board)
 
-    state_context = get_board_context(req, board)
+
+def _build_bid_context(
+    req: GameRequest,
+    board: Board,
+    suggested_bid,
+    right_wrong: str,
+    bid_comment: str,
+    strategy_text: str,
+) -> dict[str, object]:
+    """Build the common context returned after a bid selection."""
     specific_context = {
-        "bid_history": board.bid_history,
-        "contract": board.contract.name,
-        "declarer": board.declarer,
-        "three_passes": three_passes_,
-        "passed_out": passed_out_,
-        "bid_box_names": bb_names,
-        "bid_box_extra_names": bb_extra_names,
-        "board_pbn": get_pbn_string(board),
-        "contract_target": CONTRACT_BASE + board.contract.level,
-        "bidding_params": bidding_params,
-    }
-    return merge_context(specific_context, **state_context)
-
-
-@transaction.atomic
-def bid_made_solo(req: GameRequest) -> dict[str, object]:
-    """
-    Handle a bid made in solo mode and return board and bid context.
-
-    Validates the bid, compares with suggested bid, and returns comments
-    and strategy text.
-    """
-    req.room = Room.objects.select_for_update().get(pk=req.room.pk)
-    room = req.room
-    board = Board().from_json(room.board)
-
-    suggested_bid = board.players[req.seat].make_bid(False)
-    right_wrong = "right" if suggested_bid.name == req.bid else "wrong"
-    (bid_comment, strategy_text) = _get_comment_and_strategy(suggested_bid)
-
-    room.own_bid = req.bid
-    room.suggested_bid = suggested_bid.name
-    room.save()
-
-    state_context = get_board_context(req, board)
-    bidding_params = get_bidding_data(board)
-
-    specific_context = {
+        "bidding_params": get_bidding_data(board),
         "selected_bid": req.bid,
         "suggested_bid": suggested_bid.name,
         "right_wrong": right_wrong,
@@ -120,8 +105,9 @@ def bid_made_solo(req: GameRequest) -> dict[str, object]:
         "strategy_text": strategy_text,
         "bid_made_text": YOUR_SELECTION_TEXT,
         "correct_bid_text": SUGGEST_BID_TEXT,
-        "bidding_params": bidding_params,
     }
+
+    state_context = get_board_context(req, board)
     return merge_context(specific_context, **state_context)
 
 
@@ -146,25 +132,20 @@ def _handle_player_bid(req: GameRequest, board: Board) -> None:
 
 
 def _get_declarer_contract(board: Board) -> tuple[str, Contract]:
-    """
-    Determine the declarer and contract from the board's current bid history.
+    """Calculate the declarer and contract from the completed auction."""
+    if len(board.bid_history) >= 4 and board.bid_history[-4] == "P":
+        board.bid_history.pop()
 
-    Sets up the auction object and retrieves contract information.
-
-    Mutates board.bid_history to normalize trailing passes.
-    """
-    (declarer, contract) = ("", "")
-    if board.bid_history[-4] == "P":
-        del board.bid_history[-1]
     calls = [Call(bid) for bid in board.bid_history]
     board.auction = Auction(calls, board.dealer)
     board.get_contract()
-    contract = board.contract
-    declarer = board.contract.declarer
-    return (declarer, contract)
+
+    return board.contract.declarer, board.contract
 
 
-def _get_comment_and_strategy(suggested_bid):
+def _get_comment_and_strategy(
+    suggested_bid,
+) -> tuple[str, str]:
     """
     Retrieve the HTML comment and strategy for a suggested bid.
 
@@ -238,27 +219,59 @@ def _get_initial_bid_parameters(
 
 @transaction.atomic
 def get_bid_context(
-    req: GameRequest, use_suggested_bid=True
+    req: GameRequest,
+    use_suggested_bid: bool = True,
 ) -> dict[str, object]:
-    """
-    Return the context for the board after a bid has been made.
-
-    Updates bid history, board state, BiddingBox, and returns combined context.
-    """
+    """Process the selected bid and advance the auction."""
+    # Only gets called by application.use_bid!!!
     req.room = Room.objects.select_for_update().get(pk=req.room.pk)
-    room = req.room
-    board = Board().from_json(room.board)
-    bid = _update_bid_history(room, board, use_suggested_bid)
-    logger.info("bid-made", call=bid, username=req.username, seat=req.seat)
-    _update_board_other_bids(board, req)
-    room.board = board.to_json()
-    room.save()
 
-    (bb_names, bb_extra_names) = BiddingBox().refresh(
-        board.bid_history, add_warnings=False
+    board = Board().from_json(req.room.board)
+    bidding_config = BIDDING_CONFIG[req.mode]
+
+    _rewind_auction(board, bidding_config.rewind_bids)
+
+    bid = _update_bid_history(
+        req.room,
+        board,
+        use_suggested_bid,
     )
 
-    state_context = get_board_context(req, board)
+    logger.info(
+        "bid-made",
+        call=bid,
+        username=req.username,
+        seat=req.seat,
+    )
+
+    _update_board_other_bids(
+        board,
+        req,
+        bidding_config.system_generated_bids,
+    )
+
+    req.room.board = board.to_json()
+    req.room.save()
+
+    return _build_auction_context(req, board)
+
+
+def _rewind_auction(board: Board, number_of_bids: int) -> None:
+    """Remove previously simulated bids before replaying the auction."""
+    if number_of_bids:
+        board.bid_history = board.bid_history[:-number_of_bids]
+
+
+def _build_auction_context(
+    req: GameRequest,
+    board: Board,
+) -> dict[str, object]:
+    """Build the context returned after auction progression."""
+    bb_names, bb_extra_names = BiddingBox().refresh(
+        board.bid_history,
+        add_warnings=False,
+    )
+
     specific_context = {
         "bid_history": board.bid_history,
         "three_passes": three_passes(board.bid_history),
@@ -270,10 +283,16 @@ def get_bid_context(
         "board_pbn": get_pbn_string(board),
         "contract_target": CONTRACT_BASE + board.contract.level,
     }
-    return merge_context(specific_context, **state_context)
+
+    return merge_context(
+        specific_context,
+        **get_board_context(req, board),
+    )
 
 
-def _update_bid_history(room: Room, board: Board, use_suggested_bid: bool):
+def _update_bid_history(
+    room: Room, board: Board, use_suggested_bid: bool
+) -> str:
     """
     Append the selected bid to the board's bid history.
 
@@ -284,24 +303,38 @@ def _update_bid_history(room: Room, board: Board, use_suggested_bid: bool):
     return bid
 
 
-def _update_board_other_bids(board: Board, req: GameRequest) -> None:
-    """
-    Simulate bids for other players on the board after a player's bid.
-
-    Updates bid history, logs the calls, and recalculates declarer and contract.
-    """
+def _update_board_other_bids(
+    board: Board,
+    req: GameRequest,
+    number_of_opponents: int,
+) -> None:
+    """Simulate opponents' bids until the auction is complete."""
     seat_index = SEATS.index(req.seat)
-    for other in range(3):
-        other_seat = (seat_index + 1 + other) % 4
-        bid = board.players[other_seat].make_bid()
+
+    for offset in range(1, number_of_opponents + 1):
+        if _finish_auction_if_complete(board):
+            break
+
+        opponent_seat = (seat_index + offset) % 4
+        bid = board.players[opponent_seat].make_bid()
+
         logger.info(
             "bid-made",
             call=bid.name,
             username="system",
-            seat=SEATS[other_seat],
+            seat=SEATS[opponent_seat],
         )
-        three_passes_ = three_passes(board.bid_history)
-        passed_out_ = passed_out(board.bid_history)
-        if three_passes_ and not passed_out_:
-            (board.declarer, board.contract) = _get_declarer_contract(board)
+
+        if _finish_auction_if_complete(board):
             break
+
+
+def _finish_auction_if_complete(board: Board) -> bool:
+    """Determine whether the auction has ended and update the contract."""
+    if not three_passes(board.bid_history):
+        return False
+
+    if not passed_out(board.bid_history):
+        board.declarer, board.contract = _get_declarer_contract(board)
+
+    return True

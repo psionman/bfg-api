@@ -1,8 +1,6 @@
-list:
-    just --list
+script := "uv run src/manage.py runserver 0.0.0.0:8000"
 
-run arg1="":
-    uv run src/manage.py runserver  {{arg1}}
+import? '/home/jeff/.config/just/dev-packages.just'
 
 start-server:
     uv run src/manage.py runserver 0.0.0.0:8000
@@ -16,6 +14,3 @@ deploy:
 
 test-new-board:
     uv run tests/test_new_board.py
-
-test arg1="":
-    uv run -m pytest {{arg1}}

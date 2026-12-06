@@ -57,7 +57,6 @@ class GameRequest:
         self.seat_index = SEATS.index(self.seat)
 
         if self.mode not in {"solo", "duo", "solo-no-comments", ""}:
-            print(f"{self.mode=}")
             raise ValueError(f"Invalid mode: {self.mode}")
         self._update_user_activity()
 
@@ -129,7 +128,7 @@ def update_user_activity(req: GameRequest) -> None:
     #     user = get_user_from_username(req.username)
     #     user.last_activity = datetime.now().replace(tzinfo=timezone.utc)
     #     user.save()
-    ...
+    pass
 
 
 def three_passes(bid_history: list[str]) -> bool:  # X
@@ -170,7 +169,6 @@ def save_board(room: Room, board: Board) -> None:
                     new_cards=new_cards,
                     room_id=room.id,
                 )
-
     room.board = board.to_json()
     room.save()
 

@@ -1,22 +1,29 @@
 """
-    Archive functionality for Bfg.
+Archive functionality for Bfg.
 
-    The archive is a field in the room model.
-    It is a json encoded list of pbn strings.
+The archive is a field in the room model.
+It is a json encoded list of pbn strings.
 """
+
 import json
 from datetime import datetime
 
-from bridgeobjects import (SEATS, SUIT_NAMES, RANKS,
-                           create_pbn_board, Call, Card,)
 from bfgbidding import Hand
-from bfgdealer import Board, Auction
+from bfgdealer import Auction, Board
+from bridgeobjects import (
+    RANKS,
+    SEATS,
+    SUIT_NAMES,
+    Call,
+    Card,
+    create_pbn_board,
+)
 
+from common.constants import MAX_ARCHIVE
 from common.models import Room
 from common.utilities import GameRequest
-from common.constants import MAX_ARCHIVE
 
-DATE_FORMAT = '%d %b %Y %H:%M:%S'
+DATE_FORMAT = "%d %b %Y %H:%M:%S"
 
 
 def save_board_to_archive(room: Room, board: Board) -> None:
@@ -36,25 +43,25 @@ def get_history_boards_text(req: GameRequest) -> dict[str, dict[str, str]]:
     for index, board in enumerate(raw_boards):
         board_dict = _get_history_board_dict(index, board)
         boards.append(board_dict)
-    return {'boards': boards}
+    return {"boards": boards}
 
 
-def save_boards_file_to_room(req):
-    file = {
-        'name': req.file_name,
-        'description': req.file_description,
-        'pbn_text': req.pbn_text,
-    }
-    saved_boards.append(file)
-    req.room.saved_boards = json.dumps(saved_boards)
-    req.room.save()
-    return {'boards_saved': True}
+# def save_boards_file_to_room(req):
+#     file = {
+#         "name": req.file_name,
+#         "description": req.file_description,
+#         "pbn_text": req.pbn_text,
+#     }
+#     saved_boards.append(file)
+#     req.room.saved_boards = json.dumps(saved_boards)
+#     req.room.save()
+#     return {"boards_saved": True}
 
 
 def get_user_archive_list(req):
     saved_boards = json.loads(req.room.saved_boards)
-    archives = sorted([archive['description'] for archive in saved_boards])
-    return {'archives': archives}
+    archives = sorted([archive["description"] for archive in saved_boards])
+    return {"archives": archives}
 
 
 def get_board_file_from_room(req):
@@ -72,7 +79,7 @@ def _get_boards_from_pbn(archive) -> list[Board]:
     boards = []
     for archive_board in archive:
         board = Board()
-        pbn_board = archive_board.split('\n')
+        pbn_board = archive_board.split("\n")
         board.parse_pbn_board(pbn_board)
         boards.append(board)
     return boards
@@ -80,28 +87,30 @@ def _get_boards_from_pbn(archive) -> list[Board]:
 
 def _get_history_board_dict(index: int, board: Board) -> dict[str, str]:
     hands = {}
-    for seat in 'NS':
+    for seat in "NS":
         hand = board.hands[seat]
         hands[seat] = _get_cards_by_suit(hand)
     return {
-        'identifier': index + 1,
-        'date': board.description,
-        'hands': hands,
+        "identifier": index + 1,
+        "date": board.description,
+        "hands": hands,
     }
 
 
 def _get_cards_by_suit(hand: Hand) -> dict[str, list[Card]]:
     return {
-        suit: _get__suit_cards_as_string(hand, suit) for suit in SUIT_NAMES}
+        suit: _get__suit_cards_as_string(hand, suit) for suit in SUIT_NAMES
+    }
 
 
 def _get__suit_cards_as_string(hand: Hand, suit: str) -> str:
     """Return a string of card ranks."""
-    unsorted_ranks = [card.rank for card in hand.cards if
-                      card.suit.name == suit]
+    unsorted_ranks = [
+        card.rank for card in hand.cards if card.suit.name == suit
+    ]
     sorted_ranks = list(reversed(RANKS[1:]))
     ranks = [rank for rank in sorted_ranks if rank in unsorted_ranks]
-    return ''.join(ranks)
+    return "".join(ranks)
 
 
 def get_pbn_string(board: Board) -> str:
@@ -118,6 +127,7 @@ def get_board_from_archive(req: GameRequest) -> Board:
     if not archived_board_id or int(archived_board_id) == 0:
         archived_board_id = 1
     boards = _get_raw_archive_boards(req)
+
     board = boards[int(req.board_id) - 1]
     board.identifier = req.board_id
     return board
@@ -163,10 +173,10 @@ def _create_list_of_archive_boards(boards: list[Board]) -> list[str]:
 
 def _get_rotated_vulnerability(board: Board, rotation_index: int) -> str:
     if rotation_index % 2 == 1:
-        if board.vulnerable == 'EW':
-            return 'NS'
-        if board.vulnerable == 'NS':
-            return 'EW'
+        if board.vulnerable == "EW":
+            return "NS"
+        if board.vulnerable == "NS":
+            return "EW"
     return board.vulnerable
 
 

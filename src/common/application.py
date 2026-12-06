@@ -33,7 +33,6 @@ from common.archive import (
     get_history_boards_text,
     get_user_archive_list,
     rotate_archived_boards,
-    save_boards_file_to_room,
 )
 from common.bidding import get_bid_context, get_bid_made
 from common.board import (
@@ -151,8 +150,8 @@ def get_history(req: GameRequest):
     return get_history_boards_text(req)
 
 
-def save_board_file(req: GameRequest):
-    return save_boards_file_to_room(req)
+# def save_board_file(req: GameRequest):
+#     return save_boards_file_to_room(req)
 
 
 def get_archive_list(req: GameRequest):

@@ -382,7 +382,6 @@ def _mutate_board_auction(req: GameRequest, board: Board) -> None:
 
 def _parse_pbn_text(req: GameRequest) -> Board | None:
     pbn_list = _get_pbn_list(req)
-
     if not pbn_list:
         return None
     try:
@@ -482,7 +481,6 @@ def _undo_bids(board, req: GameRequest) -> list:
     bid_history = list(board.bid_history)
     bidder_seat_index = SEATS.index(board.dealer) + len(board.bid_history) - 1
     bidder_seat_index %= 4
-
     while bidder_seat_index != SEATS.index(req.seat):
         bid_history.pop(-1)
         bidder_seat_index -= 1

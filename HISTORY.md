@@ -1,5 +1,9 @@
 # History
 
+## Version 1.5.5 - 6 December 2026
+1. Change modes and allow bid comment selection
+2. General tidy up
+
 ## Version 1.5.4 - 28 July 2026
 1. Add version endpoint
 
@@ -104,3 +108,4 @@ Use with netlify Version 3.2.0
 
 1. Start of version recording.
 2. Undos working bfg netlify version 0.1.6
+
