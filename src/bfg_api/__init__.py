@@ -16,7 +16,7 @@ def _get_version() -> str:
     """Read the version directly from pyproject.toml.
 
     Avoids depending on installed package metadata, which isn't
-    reliably present since bfg-api has no [build-system] and is
+    reliably present since project has no [build-system] and is
     run in-place via PYTHONPATH rather than pip/uv installed.
     """
     pyproject_path = (

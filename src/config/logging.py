@@ -1,9 +1,14 @@
 # config/logging.py
 
 
+import os
 from pathlib import Path
 
 import structlog
+
+cardplay_logging = os.getenv(
+    "BFG_CARDPLAY_LOGGING", "false"
+).strip().lower() in ("true", "1", "yes", "on")
 
 
 def setup_logging(
@@ -22,6 +27,11 @@ def setup_logging(
             "propagate": False,
         }
         for mod in all_modules
+    }
+    bfg_loggers["bfg.cardplay"] = {
+        "handlers": ["file_json", "app_console"],
+        "level": "DEBUG",
+        "propagate": False,
     }
 
     return {
@@ -54,7 +64,7 @@ def setup_logging(
                 "maxBytes": 5_000_000,
                 "backupCount": 10,
                 "formatter": "structlog_json",
-                "level": "INFO",
+                "level": "DEBUG",
             },
             "app_console": {
                 "class": "logging.StreamHandler",
@@ -63,11 +73,11 @@ def setup_logging(
             },
         },
         "loggers": {
-            "": {
-                "handlers": ["file_json"],
-                "level": "WARNING",
-                "propagate": False,
-            },
+            # "": {
+            #     "handlers": ["file_json"],
+            #     "level": "WARNING",
+            #     "propagate": False,
+            # },
             "django.request": {
                 "handlers": ["file_json"],
                 "level": "ERROR",

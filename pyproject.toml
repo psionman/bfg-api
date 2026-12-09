@@ -1,5 +1,5 @@
 [project]
-name = "bfg-api"
+name = "bfg_api"
 version = "1.5.5"
 description = "API access to Bid for Game"
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
     "bfgbidding>=0.1.9",
     "platformdirs>=4.14.8",
     "bfgdealer>=0.0.28",
-    "bridgeobjects>=0.1.36",
+    "bridgeobjects>=0.1.38",
 ]
 
 [tool.ruff]
@@ -41,6 +41,17 @@ python_version = "3.11"
 warn_return_any = true
 disallow_untyped_defs = true
 
+[tool.uv.sources]
+bfgcardplay = { path = "/home/jeff/projects/bfg/bfgcardplay", editable = true }
+
 [tool.uv.sources.bfgbidding]
 path = "../bfgbidding"
 editable = true
+
+[build-system]
+requires = ["uv-build"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["bfg_api", "common", "config", "pages"]
+module-root = "src"

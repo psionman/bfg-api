@@ -45,8 +45,8 @@ wheels = [
 
 [[package]]
 name = "bfg-api"
-version = "1.5.4"
-source = { virtual = "." }
+version = "1.5.5"
+source = { editable = "." }
 dependencies = [
     { name = "backports-strenum" },
     { name = "bfgbidding" },
@@ -69,9 +69,9 @@ dependencies = [
 requires-dist = [
     { name = "backports-strenum", specifier = ">=1.3.1" },
     { name = "bfgbidding", editable = "../bfgbidding" },
-    { name = "bfgcardplay", specifier = ">=1.2.10" },
+    { name = "bfgcardplay", editable = "/home/jeff/projects/bfg/bfgcardplay" },
     { name = "bfgdealer", specifier = ">=0.0.28" },
-    { name = "bridgeobjects", specifier = ">=0.1.36" },
+    { name = "bridgeobjects", specifier = ">=0.1.38" },
     { name = "django", specifier = ">=5.2.15" },
     { name = "django-cors-headers", specifier = ">=4.9.0" },
     { name = "djangorestframework", specifier = ">=3.17.1" },
@@ -113,15 +113,25 @@ dev = [{ name = "pytest" }]
 
 [[package]]
 name = "bfgcardplay"
-version = "1.2.10"
-source = { registry = "https://pypi.org/simple" }
+version = "1.2.11"
+source = { editable = "/home/jeff/projects/bfg/bfgcardplay" }
 dependencies = [
     { name = "bfgdealer" },
     { name = "bridgeobjects" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a6/69/6e2e197a1e47a0525207fce579261d03a063fd64d53bc9355c0b79dc1a43/bfgcardplay-1.2.10.tar.gz", hash = "sha256:e9160fe8310bb17b427e0913e0e7878f42d5c83dc5427377b11d5cd6a6544ab7", size = 48821, upload-time = "2026-07-14T08:05:09.344Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/51/94da9f49c4fe3e8c9517f8c70078f3f8961cd3b87097a4e7e88194d7c13a/bfgcardplay-1.2.10-py3-none-any.whl", hash = "sha256:e90a1ce44cbdc122cc7d45b5b09e6151fa69c149ba1339f91f3d1dd432ae02e1", size = 67214, upload-time = "2026-07-14T08:05:10.418Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "bfgdealer", specifier = ">=0.0.27" },
+    { name = "bridgeobjects", specifier = ">=0.1.30" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "bfgcardplay", virtual = "../bfgcardplay" },
+    { name = "jedi", specifier = ">=0.19.2" },
+    { name = "pytest" },
+    { name = "ruff", specifier = ">=0.11.0" },
 ]
 
 [[package]]
@@ -141,7 +151,7 @@ wheels = [
 
 [[package]]
 name = "bridgeobjects"
-version = "0.1.37"
+version = "0.1.39"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "iniconfig" },
@@ -150,9 +160,9 @@ dependencies = [
     { name = "pygments" },
     { name = "python-dateutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c6/ab/c1315a84375587d259dfc745084499b2edb13f0e194f149d8a388d0b9d5c/bridgeobjects-0.1.37.tar.gz", hash = "sha256:8671a97702942884f4915bad306110a4829b1ca05bd484f35d023483fd4009df", size = 969519, upload-time = "2026-12-06T11:38:00.198Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/9b/edb431fa0e32a6914e4dad4865e8d51cf095b06ab55d4d7d4d222a4993a8/bridgeobjects-0.1.39.tar.gz", hash = "sha256:c82c31abbc326447e0fb7d58058e89edd213cc77748247ec7e8049a1a9780342", size = 941273, upload-time = "2026-12-07T18:07:04.753Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/b5/e8f2b9186f068a8591a141658b0c5c0eda30f2c1900f37c614c3edf43b67/bridgeobjects-0.1.37-py3-none-any.whl", hash = "sha256:d45d6e3babaed92e2d0d9248397e55afbf20c5cda0632ab1bcb51ae48481687b", size = 995399, upload-time = "2026-12-06T11:37:57.089Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/e5/5b5cbe90427083b9fe5c02d71bac9fbb5a9ea685d43bfb00f89f4420d519/bridgeobjects-0.1.39-py3-none-any.whl", hash = "sha256:6aba6a09d6f8eea8ca5dc732c30a9417d1553122ab8b92d68cef79bb070dabee", size = 960457, upload-time = "2026-12-07T18:07:03.266Z" },
 ]
 
 [[package]]

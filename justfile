@@ -1,4 +1,8 @@
+package_name := `basename $(pwd)`
 script := "uv run src/manage.py runserver 0.0.0.0:8000"
+
+show:
+    @echo "package_name: {{package_name}}"
 
 import? '/home/jeff/.config/just/dev-packages.just'
 

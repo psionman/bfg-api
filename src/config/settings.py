@@ -45,14 +45,14 @@ load_dotenv()
 set_thread_env_vars()
 SECRET_KEY = set_secret_key()
 DEBUG = get_debug_state()
-# if DEBUG:
-print("Now running bfg-api version:", __version__)
+if DEBUG:
+    print("Now running bfg-api version:", __version__)
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 if DEBUG:
-    BASE_DIR = Path(user_data_dir("bfg"))
+    BASE_DIR = Path(user_data_dir("bfg_api"))
     BASE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Setup logging
